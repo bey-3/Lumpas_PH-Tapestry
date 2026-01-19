@@ -1,0 +1,248 @@
+{% load static %}
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Destination Records</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Montserrat',sans-serif;}
+body{background:#EAF6EA;color:#1B3A1B;padding:20px;}
+
+.hamburger{
+    position:fixed;
+    top:16px;
+    left:16px;
+    font-size:26px;
+    background:#2E7D32;
+    color:#fff;
+    border:none;
+    padding:10px 14px;
+    border-radius:10px;
+    cursor:pointer;
+    z-index:1200;
+}
+
+.sidebar{
+    position:fixed;
+    top:0;
+    left:0;
+    width:0;
+    height:100%;
+    background:#2E7D32;
+    overflow-x:hidden;
+    transition:.3s;
+    padding-top:60px;
+    z-index:1100;
+}
+
+.sidebar a, .sidebar button{
+    display:block;
+    padding:15px 26px;
+    color:#fff;
+    text-decoration:none;
+    font-weight:800;
+    background:none;
+    border:none;
+    text-align:left;
+    cursor:pointer;
+}
+
+.sidebar a:hover, .sidebar button:hover{
+    background:#1B5E20;
+}
+
+.closebtn{
+    position:absolute;
+    top:14px;
+    right:20px;
+    font-size:30px;
+    cursor:pointer;
+    color:#fff;
+}
+
+.overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.35);
+    display:none;
+    z-index:1000;
+}
+
+h1{
+    margin-bottom:20px;
+    font-weight:900;
+    color:#1B5E20;
+}
+
+a{
+    font-weight:800;
+    text-decoration:none;
+    color:#2E7D32;
+    margin-right:15px;
+}
+
+a:hover{
+    text-decoration:underline;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+    background:#F0FAF0;
+    border-radius:12px;
+    overflow:hidden;
+}
+
+thead tr{
+    background:#2E7D32;
+    color:#fff;
+    font-weight:900;
+}
+
+th, td{
+    padding:10px 12px;
+    text-align:left;
+    font-weight:800;
+    border-bottom:1px solid #C8E6C9;
+}
+
+tfoot tr{
+    background:#C8E6C9;
+    font-weight:900;
+}
+
+td a{
+    color:#1B5E20;
+}
+
+@media(max-width:900px){
+    table, thead, tbody, th, td, tr{
+        display:block;
+    }
+    thead tr{
+        display:none;
+    }
+    tr{
+        margin-bottom:15px;
+        background:#F3FBF3;
+        border-radius:10px;
+        padding:10px;
+    }
+    td{
+        border:none;
+        position:relative;
+        padding-left:50%;
+    }
+    td:before{
+        position:absolute;
+        top:10px;
+        left:15px;
+        width:45%;
+        white-space:nowrap;
+        font-weight:900;
+        color:#1B5E20;
+    }
+    td:nth-of-type(1):before{content:"Category";}
+    td:nth-of-type(2):before{content:"Name";}
+    td:nth-of-type(3):before{content:"Region";}
+    td:nth-of-type(4):before{content:"Location";}
+    td:nth-of-type(5):before{content:"Date Added";}
+    td:nth-of-type(6):before{content:"View";}
+    td:nth-of-type(7):before{content:"Edit";}
+    td:nth-of-type(8):before{content:"Delete";}
+}
+</style>
+</head>
+<body>
+
+<button class="hamburger" onclick="openSidebar()">☰</button>
+
+<div id="sidebar" class="sidebar">
+    <span class="closebtn" onclick="closeSidebar()">×</span>
+
+    {% if user.is_authenticated %}
+        <div style="padding:18px 26px; font-weight:900; color:#fff; font-size:1.1rem;">
+            Hello, {{ user.first_name|default:user.username }}!
+        </div>
+        <form method="post" action="{% url 'logout' %}" style="padding:0 26px; margin-top:8px;">
+            {% csrf_token %}
+            <button type="submit">Logout</button>
+        </form>
+    {% else %}
+        <a href="{% url 'login' %}">Login</a>
+        <a href="{% url 'signup' %}">Sign Up</a>
+    {% endif %}
+
+    <hr style="border-color:#1B5E20;margin:12px 0;">
+
+    <a href="{% url 'home' %}">Home</a>
+    <a href="{% url 'destination_list' %}">Tourist Spots</a>
+    <a href="{% url 'gallery' %}">Gallery</a>
+    <a href="{% url 'activities' %}">Activities</a>
+    <a href="{% url 'travel_tips' %}">Travel Tips</a>
+    <a href="{% url 'about' %}">About</a>
+    <a href="{% url 'contact' %}">Contact</a>
+</div>
+
+<div id="overlay" class="overlay" onclick="closeSidebar()"></div>
+
+<h1>Destination Records</h1>
+
+<a href="{% url 'destination_create' %}">+ New Destination</a>
+
+<form method="get" style="margin-top:15px;">
+    <input type="text" name="q" placeholder="Search Destination..." value="{{ search_query }}">
+    <button type="submit">Search</button>
+</form>
+
+<table>
+    <thead>
+        <tr>
+            <th>Category</th>
+            <th>Name</th>
+            <th>Region</th>
+            <th>Location</th>
+            <th>Date Added</th>
+            <th>View</th>
+            <th>Edit</th>
+            <th>Delete</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for destination in destinations %}
+        <tr>
+            <td>{{ destination.category }}</td>
+            <td>{{ destination.name }}</td>
+            <td>{{ destination.region }}</td>
+            <td>{{ destination.location }}</td>
+            <td>{{ destination.created_at|date:"M d, Y h:i A" }}</td>
+            <td><a href="{% url 'destination_detail' destination.pk %}">View</a></td>
+            <td><a href="{% url 'destination_update' destination.pk %}">Edit</a></td>
+            <td><a href="{% url 'destination_delete' destination.pk %}" onclick="return confirm('Are you sure?');">Delete</a></td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="8" style="text-align:center;">No destination records found.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+    <tfoot>
+        <tr>
+            <td colspan="7"><strong>Total Records</strong></td>
+            <td>{{ total_items }}</td>
+        </tr>
+    </tfoot>
+</table>
+
+<script>
+function openSidebar(){document.getElementById("sidebar").style.width="260px";document.getElementById("overlay").style.display="block";}
+function closeSidebar(){document.getElementById("sidebar").style.width="0";document.getElementById("overlay").style.display="none";}
+</script>
+
+</body>
+</html>
+{% endblock %}

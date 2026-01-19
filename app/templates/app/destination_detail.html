@@ -1,0 +1,11 @@
+{% extends 'app/base.html' %}
+{% load static %}
+{% block content %}
+
+    <div  class="destination-entry">
+        <h2><a href="{% url 'destination_detail' destination.pk% }">{{destination.title}}</a></h2>
+        <p>{{destination.body}}</p>
+    </div>
+    <a href="{% url 'destination_update' destination.pk %}">+ Edit Destination</a>
+    <a href="{% url 'destination_delete' destination.pk %}">- Delete Destination</a>
+{% endblock content %}

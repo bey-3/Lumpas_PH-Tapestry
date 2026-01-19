@@ -1,0 +1,236 @@
+
+
+{% block content %}
+<style>
+body {
+    font-family: 'Montserrat', sans-serif;
+    margin: 0;
+    background-color: #EAF6EA; /* very soft pastel green */
+    color: #2E4D2C;
+    transition: margin-left 0.3s;
+}
+
+.hamburger {
+    font-size: 26px;
+    cursor: pointer;
+    padding: 12px 18px;
+    background-color: #A8D5BA;
+    color: white;
+    border: none;
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    z-index: 1001;
+    border-radius: 8px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+    transition: background 0.3s;
+}
+
+.hamburger:hover {
+    background-color: #BFE6C9;
+}
+
+.sidebar {
+    height: 100%;
+    width: 0;
+    position: fixed;
+    top: 0;
+    left: 0;
+    background-color: #A8D5BA;
+    overflow-x: hidden;
+    padding-top: 60px;
+    z-index: 1000;
+    transition: 0.3s;
+}
+
+.sidebar a {
+    display: block;
+    padding: 12px 20px;
+    color: #fff;
+    text-decoration: none;
+    font-weight: 500;
+    transition: background 0.3s;
+}
+
+.sidebar a:hover {
+    background-color: #BFE6C9;
+}
+
+.sidebar .closebtn {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    font-size: 28px;
+    cursor: pointer;
+}
+
+.main-content {
+    padding: 30px 15px;
+    transition: margin-left 0.3s;
+    max-width: 550px;
+    margin: 50px auto;
+}
+
+.section-title {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+    text-align: center;
+    color: #2E7D32;
+}
+
+.section-sub {
+    font-size: 1rem;
+    margin-bottom: 30px;
+    text-align: center;
+    color: #3A5F3A;
+}
+
+.card {
+    background-color: #F0FAF0;
+    border-radius: 20px;
+    padding: 25px 20px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+    border: 1px solid #C8E6C9;
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+}
+
+.card form label {
+    display: block;
+    font-weight: 500;
+    margin-bottom: 5px;
+    color: #2E7D32;
+}
+
+.card form input,
+.card form textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #C8E6C9;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 1rem;
+    background-color: #EAF6EA;
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.card form input:focus,
+.card form textarea:focus {
+    border-color: #81C784;
+    box-shadow: 0 0 5px rgba(129, 199, 132, 0.5);
+    outline: none;
+}
+
+.card form button {
+    width: 100%;
+    padding: 12px;
+    background-color: #A8D5BA;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 600;
+    transition: background 0.3s, transform 0.2s;
+}
+
+.card form button:hover {
+    background-color: #BFE6C9;
+    transform: translateY(-2px);
+}
+
+.overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 100%;
+    background-color: rgba(0,0,0,0.25);
+    z-index: 900;
+    transition: 0.3s;
+}
+
+@media (max-width: 768px) {
+    .main-content {
+        margin: 30px 15px;
+        padding: 20px 10px;
+    }
+}
+</style>
+
+<button class="hamburger" onclick="openSidebar()">☰</button>
+
+<div id="mySidebar" class="sidebar">
+    <span class="closebtn" onclick="closeSidebar()">×</span>
+
+    <ul style="list-style: none; padding: 0;">
+        <li><a href="{% url 'home' %}">Home</a></li>
+        <li><a href="{% url 'destinations' %}">Tourist Spots</a></li>
+        <li><a href="{% url 'activities' %}">Activities</a></li>
+        <li><a href="{% url 'travel_tips' %}">Travel Tips</a></li>
+        <li><a href="{% url 'events' %}">Local Events</a></li>
+        <li><a href="{% url 'gallery' %}">Gallery</a></li>
+        <li><a href="{% url 'about' %}">About PH Tapestry</a></li>
+        <li><a href="{% url 'contact' %}">Contact</a></li>
+
+        {% if user.is_authenticated %}
+            <li><a href="{% url 'destination_create' %}">Add PH Spot</a></li>
+            <li>
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button class="logout-btn" type="submit">Logout</button>
+                </form>
+            </li>
+        {% else %}
+            <li><a href="{% url 'login' %}" class="auth-btn">Login</a></li>
+            <li><a href="{% url 'signup' %}" class="auth-btn">Signup</a></li>
+        {% endif %}
+    </ul>
+</div>
+
+<div id="overlay" class="overlay" onclick="closeSidebar()"></div>
+
+<div class="main-content" id="mainContent">
+    <section class="wrap">
+        <h1 class="section-title">Contact Us</h1>
+        <p class="section-sub">Get in touch with the PH Tourism team.</p>
+
+        <div class="card">
+            <form method="post">
+                {% csrf_token %}
+
+                <label for="name">Your Name</label>
+                <input type="text" id="name" name="name" placeholder="Enter your name" required>
+
+                <label for="email">Your Email</label>
+                <input type="email" id="email" name="email" placeholder="Enter your email" required>
+
+                <label for="message">Your Message</label>
+                <textarea id="message" name="message" rows="5" placeholder="Write your message" required></textarea>
+
+                <button type="button" onclick="window.location.href='/'">Send Message</button>
+            </form>
+        </div>
+    </section>
+</div>
+
+<script>
+// Sidebar functions
+function openSidebar() {
+    document.getElementById("mySidebar").style.width = "220px";
+    document.getElementById("mainContent").style.marginLeft = "220px";
+    document.getElementById("overlay").style.width = "100%";
+}
+
+function closeSidebar() {
+    document.getElementById("mySidebar").style.width = "0";
+    document.getElementById("mainContent").style.marginLeft = "0";
+    document.getElementById("overlay").style.width = "0";
+}
+</script>
+{% endblock %}

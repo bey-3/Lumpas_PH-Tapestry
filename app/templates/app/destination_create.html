@@ -1,0 +1,53 @@
+
+{% block content %}
+
+<h1>New Destination</h1>
+
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <div>
+        <label for="id_category">Category:</label>
+        <input type="text" id="id_category" name="category"
+               value="{{ form.category.value|default_if_none:'' }}" required>
+    </div>
+
+    <div>
+        <label for="id_region">Region:</label>
+        <input type="text" id="id_region" name="region"
+               value="{{ form.region.value|default_if_none:'' }}" required>
+    </div>
+
+    <div>
+        <label for="id_name">Name:</label>
+        <input type="text" id="id_name" name="name"
+               value="{{ form.name.value|default_if_none:'' }}" required>
+    </div>
+
+    <div>
+        <label for="id_location">Location:</label>
+        <input type="text" id="id_location" name="location"
+               value="{{ form.location.value|default_if_none:'' }}" required>
+    </div>
+
+    <div>
+        <label for="id_description">Description:</label>
+        <textarea id="id_description" name="description" required>
+{{ form.description.value|default_if_none:'' }}</textarea>
+    </div>
+
+    <div>
+        <label for="id_history">History:</label>
+        <textarea id="id_history" name="history">
+{{ form.history.value|default_if_none:'' }}</textarea>
+    </div>
+
+    <div>
+        <label for="id_image">Image:</label>
+        <input type="file" id="id_image" name="image">
+    </div>
+
+    <input type="submit" value="Save Destination">
+</form>
+
+{% endblock %}

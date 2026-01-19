@@ -1,8 +1,334 @@
-{% extends 'app/base.html' %}
 {% load static %}
-{% block content %}
-<h1>Hello World</h1>
-<img class="mylogo" src="{% static 'images/bhea.jpg' %}">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tourist Spots in the Philippines</title>
 
-{% endblock %}
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
 
+body {
+    font-family: 'Montserrat', sans-serif;
+    background-color: #EAF6EA;
+    color: #2E4D2C;
+}
+
+.hamburger {
+    font-size: 26px;
+    cursor: pointer;
+    padding: 12px 18px;
+    background-color: #A8D5BA;
+    color: white;
+    border: none;
+    position: fixed;
+    top: 15px;
+    left: 15px;
+    z-index: 1001;
+    border-radius: 8px;
+}
+.hamburger:hover {
+    background-color: #BFE6C9;
+}
+
+.sidebar {
+    height: 100%;
+    width: 0;
+    position: fixed;
+    top: 0;
+    left: 0;
+    background-color: #A8D5BA;
+    overflow-x: hidden;
+    padding-top: 60px;
+    z-index: 1000;
+    transition: 0.3s;
+}
+.sidebar a {
+    display: block;
+    padding: 12px 20px;
+    color: white;
+    text-decoration: none;
+    font-weight: 600;
+}
+.sidebar a:hover {
+    background-color: #BFE6C9;
+    color: #1B3A1B;
+}
+.sidebar .closebtn {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    font-size: 28px;
+    cursor: pointer;
+}
+
+.auth-section {
+    padding: 20px 25px;
+    border-top: 1px solid rgba(255,255,255,0.2);
+}
+.user-profile h3, .guest-profile h3 {
+    color: #fff;
+    margin-bottom: 5px;
+}
+.user-profile p, .guest-profile p {
+    color: #e0f2f1;
+    margin-bottom: 10px;
+    font-size: 0.95rem;
+}
+.logout-btn, .auth-btn {
+    display: block;
+    width: 100%;
+    padding: 10px 0;
+    margin-bottom: 8px;
+    border: none;
+    border-radius: 6px;
+    text-align: center;
+    text-decoration: none;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+.logout-btn {
+    background-color: #2E7D32;
+    color: white;
+}
+.auth-btn {
+    background-color: #81C784;
+    color: white;
+}
+.logout-btn:hover, .auth-btn:hover {
+    opacity: 0.85;
+}
+
+.overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.3);
+    z-index: 999;
+    display: none;
+}
+
+.main-content {
+    padding: 40px 20px;
+    max-width: 1200px;
+    margin: auto;
+}
+
+.hero {
+    background: linear-gradient(180deg, #F0FAF0, #EAF6EA);
+    text-align: center;
+    padding: 100px 20px;
+    border-radius: 20px;
+    margin-bottom: 60px;
+}
+.hero h1 {
+    font-size: 2.8rem;
+    color: #2E7D32;
+    margin-bottom: 15px;
+}
+.hero p {
+    font-size: 1.1rem;
+    margin-bottom: 25px;
+}
+.hero .btn {
+    display: inline-block;
+    padding: 12px 24px;
+    border-radius: 999px;
+    font-weight: 700;
+    text-decoration: none;
+    margin: 6px;
+}
+.btn-primary {
+    background-color: #A8D5BA;
+    color: white;
+}
+.btn-primary:hover {
+    background-color: #BFE6C9;
+}
+.btn-ghost {
+    border: 2px solid #2E7D32;
+    color: #2E7D32;
+}
+.btn-ghost:hover {
+    background-color: #CDEBD1;
+}
+
+.section-title {
+    font-size: 2rem;
+    color: #2E7D32;
+    text-align: center;
+    margin-bottom: 10px;
+}
+.section-sub {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+}
+
+.category-btn {
+    text-decoration: none;
+    color: inherit;
+    background-color: #F0FAF0;
+    border-radius: 18px;
+    padding: 30px 20px;
+    border: 1px solid #C8E6C9;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+    transition: transform 0.3s, box-shadow 0.3s;
+    text-align: center;
+}
+.category-btn:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+}
+.category-btn h3 {
+    color: #2E7D32;
+    margin: 10px 0;
+}
+.category-btn p {
+    color: #3A5F3A;
+    font-size: 0.95rem;
+}
+.icon {
+    font-size: 2.6rem;
+}
+
+footer {
+    text-align: center;
+    padding: 30px 10px;
+    background-color: #F0FAF0;
+    margin-top: 60px;
+}
+footer a {
+    color: #2E7D32;
+    font-weight: 700;
+    margin: 0 10px;
+    text-decoration: none;
+}
+
+@media (max-width: 992px) {
+    .grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+@media (max-width: 576px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+    .hero h1 {
+        font-size: 2.2rem;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<button class="hamburger" onclick="openSidebar()">☰</button>
+
+<div id="mySidebar" class="sidebar">
+    <span class="closebtn" onclick="closeSidebar()">×</span>
+
+    <ul style="list-style: none; padding: 0;">
+        <li><a href="{% url 'home' %}">Home</a></li>
+        <li><a href="{% url 'destinations' %}">Tourist Spots</a></li>
+        <li><a href="{% url 'activities' %}">Activities</a></li>
+        <li><a href="{% url 'travel_tips' %}">Travel Tips</a></li>
+        <li><a href="{% url 'events' %}">Local Events</a></li>
+        <li><a href="{% url 'gallery' %}">Gallery</a></li>
+        <li><a href="{% url 'about' %}">About PH Tapestry</a></li>
+        <li><a href="{% url 'contact' %}">Contact</a></li>
+
+        {% if user.is_authenticated %}
+            <li><a href="{% url 'destination_create' %}">Add PH Spot</a></li>
+            <li>
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button class="logout-btn" type="submit">Logout</button>
+                </form>
+            </li>
+        {% else %}
+            <li><a href="{% url 'login' %}" class="auth-btn">Login</a></li>
+            <li><a href="{% url 'signup' %}" class="auth-btn">Signup</a></li>
+        {% endif %}
+    </ul>
+</div>
+
+
+<div id="overlay" class="overlay" onclick="closeSidebar()"></div>
+
+<div class="main-content">
+
+<section class="hero">
+    <h1>Discover Tourist Spots in the Philippines 🇵🇭</h1>
+    <p>Explore beaches, mountains, history, and culture.</p>
+    <a class="btn btn-primary" href="#categories">Explore</a>
+    <a class="btn btn-ghost" href="{% url 'gallery' %}">Browse All</a>
+</section>
+
+<section id="categories">
+    <h2 class="section-title">Tourist Spots </h2>
+    <p class="section-sub">Choose a category to explore.</p>
+
+    <div class="grid">
+        <a href="{% url 'gallery_beaches' %}?category=beaches" class="category-btn">
+            <div class="icon">🏖</div>
+            <h3>Beaches</h3>
+            <p>White sand & island resorts.</p>
+        </a>
+        <a href="{% url 'gallery_mountains' %}?category=mountains" class="category-btn">
+            <div class="icon">⛰</div>
+            <h3>Mountains</h3>
+            <p>Hiking & scenic views.</p>
+        </a>
+        <a href="{% url 'gallery_historical' %}?category=historical" class="category-btn">
+            <div class="icon">🏛</div>
+            <h3>Historical Sites</h3>
+            <p>Churches & heritage landmarks.</p>
+        </a>
+        <a href="{% url 'gallery_waterfall' %}?category=waterfalls" class="category-btn">
+            <div class="icon">🌊</div>
+            <h3>Waterfalls</h3>
+            <p>Nature & photography spots.</p>
+        </a>
+        <a href="{% url 'gallery-ecopark' %}?category=eco-parks" class="category-btn">
+            <div class="icon">🌿</div>
+            <h3>Eco Parks</h3>
+            <p>Green & eco destinations.</p>
+        </a>
+        <a href="{% url 'gallery_food_market' %}?category=food" class="category-btn">
+            <div class="icon">🍴</div>
+            <h3>Food & Markets</h3>
+            <p>Local cuisine experiences.</p>
+        </a>
+    </div>
+</section>
+
+</div>
+
+<footer>
+    <p>© 2026 PH Tapestry</p>
+</footer>
+
+<script>
+function openSidebar() {
+    document.getElementById("mySidebar").style.width = "240px";
+    document.getElementById("overlay").style.display = "block";
+}
+function closeSidebar() {
+    document.getElementById("mySidebar").style.width = "0";
+    document.getElementById("overlay").style.display = "none";
+}
+</script>
+
+</body>
+</html>

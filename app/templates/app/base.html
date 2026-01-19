@@ -1,17 +1,52 @@
-{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Title</title>
-     <link rel="stylesheet" href="{% static 'css/base.css' %}">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>{% block title %}Tourist Spots PH{% endblock %}</title>
+
 </head>
 <body>
- {% include 'app/navbar.html' %}
-{% block content %}
 
-{% endblock %}
-<script src="{% static 'js/base.js' %}"></script>
+<nav>
+<div class="logo">
+<div class="logo-badge">PH</div> Tourist Spots PH
+</div>
+
+<ul class="nav-links">
+<li><a href="{% url 'home' %}">Home</a></li>
+<li><a href="{% url 'destinations' %}">Tourist Spots</a></li>
+<li><a href="{% url 'activities' %}">Activities</a></li>
+<li><a href="{% url 'travel_tips' %}">Travel Tips</a></li>
+<li><a href="{% url 'events' %}">Local Events</a></li>
+<li><a href="{% url 'gallery' %}">Gallery</a></li>
+<li><a href="{% url 'about' %}">About PH Tapestry</a></li>
+<li><a href="{% url 'contact' %}">Contact</a></li>
+
+{% if user.is_authenticated %}
+<li><a href="{% url 'destination_create' %}">Add PH Spot</a></li>
+<li>
+<form method="post" action="{% url 'logout' %}">
+{% csrf_token %}
+<button class="logout-btn">Logout</button>
+</form>
+</li>
+{% else %}
+<li><a href="{% url 'login' %}">Login</a></li>
+<li><a href="{% url 'signup' %}">Signup</a></li>
+{% endif %}
+</ul>
+</nav>
+
+<main>
+{% block content %}{% endblock %}
+</main>
+
+<footer>
+<p>© 2026 PH Tapestryz</p>
+<a href="{% url 'about' %}">About</a>
+<a href="{% url 'contact' %}">Contact</a>
+</footer>
 
 </body>
 </html>

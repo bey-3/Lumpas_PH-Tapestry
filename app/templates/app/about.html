@@ -1,6 +1,288 @@
-{% extends 'app/base.html' %}
 {% block content %}
-<h1>Welcome to My About page!</h1>
+<style>
+body {
+    font-family: 'Montserrat', sans-serif;
+    margin: 0;
+    background-color: #E6F4EA;
+    color: #2E4D2C;
+}
 
+.hamburger {
+    font-size: 28px;
+    cursor: pointer;
+    padding: 15px 20px;
+    background-color: #66BB6A;
+    color: white;
+    border: none;
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    z-index: 1001;
+    border-radius: 8px;
+}
+
+.sidebar {
+    height: 100%;
+    width: 0;
+    position: fixed;
+    top: 0;
+    left: 0;
+    background-color: #66BB6A;
+    overflow-x: hidden;
+    padding-top: 60px;
+    transition: 0.3s;
+    z-index: 1000;
+}
+
+.sidebar a {
+    display: block;
+    padding: 15px 25px;
+    color: #fff;
+    text-decoration: none;
+}
+
+.sidebar a:hover {
+    background-color: #81C784;
+}
+
+.closebtn {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    font-size: 28px;
+    cursor: pointer;
+    color: white;
+}
+
+.auth-section {
+    padding: 20px 25px;
+    border-top: 1px solid rgba(255,255,255,0.2);
+}
+
+.user-profile h3, .guest-profile h3 {
+    color: #fff;
+    margin-bottom: 5px;
+}
+
+.user-profile p, .guest-profile p {
+    color: #e0f2f1;
+    margin-bottom: 10px;
+    font-size: 0.95rem;
+}
+
+.logout-btn, .auth-btn {
+    display: block;
+    width: 100%;
+    padding: 10px 0;
+    margin-bottom: 8px;
+    border: none;
+    border-radius: 6px;
+    text-align: center;
+    text-decoration: none;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.logout-btn {
+    background-color: #2E7D32;
+    color: white;
+}
+
+.auth-btn {
+    background-color: #81C784;
+    color: white;
+}
+
+.logout-btn:hover, .auth-btn:hover {
+    opacity: 0.85;
+}
+
+.overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 100%;
+    background-color: rgba(0,0,0,0.4);
+    transition: 0.3s;
+    z-index: 900;
+}
+
+.main-content {
+    padding: 40px 20px;
+    max-width: 1100px;
+    margin: auto;
+    transition: margin-left 0.3s;
+}
+
+.wrap {
+    text-align: center;
+    margin-bottom: 60px;
+}
+
+.section-title {
+    font-size: 2.7rem;
+    font-weight: 700;
+    color: #1B5E20;
+}
+
+.section-title::after {
+    content: "";
+    display: block;
+    width: 90px;
+    height: 5px;
+    background: linear-gradient(to right, #66BB6A, #2E7D32);
+    margin: 15px auto;
+    border-radius: 6px;
+}
+
+.section-sub {
+    max-width: 720px;
+    margin: 0 auto 50px;
+    font-size: 1.15rem;
+    line-height: 1.9;
+    color: #33691E;
+}
+
+.cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 25px;
+}
+
+.card {
+    background-color: #F5FBF5;
+    border-radius: 18px;
+    padding: 30px 25px;
+    border: 1px solid #C8E6C9;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.card h2 {
+    color: #2E7D32;
+    margin-bottom: 12px;
+}
+
+.card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 25px rgba(0,0,0,0.15);
+}
+
+@media (max-width: 768px) {
+    .section-title {
+        font-size: 2.2rem;
+    }
+}
+</style>
+
+<button class="hamburger" onclick="openSidebar()">☰</button>
+
+<div id="mySidebar" class="sidebar">
+    <span class="closebtn" onclick="closeSidebar()">×</span>
+
+    <ul style="list-style: none; padding: 0;">
+        <li><a href="{% url 'home' %}">Home</a></li>
+        <li><a href="{% url 'destinations' %}">Tourist Spots</a></li>
+        <li><a href="{% url 'activities' %}">Activities</a></li>
+        <li><a href="{% url 'travel_tips' %}">Travel Tips</a></li>
+        <li><a href="{% url 'events' %}">Local Events</a></li>
+        <li><a href="{% url 'gallery' %}">Gallery</a></li>
+        <li><a href="{% url 'about' %}">About PH Tapestry</a></li>
+        <li><a href="{% url 'contact' %}">Contact</a></li>
+
+        {% if user.is_authenticated %}
+            <li><a href="{% url 'destination_create' %}">Add PH Spot</a></li>
+            <li>
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button class="logout-btn" type="submit">Logout</button>
+                </form>
+            </li>
+        {% else %}
+            <li><a href="{% url 'login' %}" class="auth-btn">Login</a></li>
+            <li><a href="{% url 'signup' %}" class="auth-btn">Signup</a></li>
+        {% endif %}
+    </ul>
+</div>
+
+<div id="overlay" class="overlay" onclick="closeSidebar()"></div>
+
+<div class="main-content" id="mainContent">
+    <section class="wrap">
+        <h1 class="section-title">About PH Tapestry</h1>
+        <p class="section-sub">
+           PH Tapestry promotes tourist spots found only in the Philippines.
+            It helps travelers discover destinations, activities, and local culture.
+        </p>
+
+        <div class="cards-grid">
+            <div class="card">
+                <h2>Beautiful Islands</h2>
+                <p>The Philippines has over 7,000 islands, each offering unique experiences from beaches to waterfalls.</p>
+            </div>
+            <div class="card">
+                <h2>Rich Culture</h2>
+                <p>Experience vibrant festivals, traditional music, dances, and delicious local cuisine across different regions.</p>
+            </div>
+            <div class="card">
+                <h2>Adventure Spots</h2>
+                <p>From hiking volcanoes to diving in coral reefs, adventure seekers will find endless activities here.</p>
+            </div>
+            <div class="card">
+                <h2>Historic Landmarks</h2>
+                <p>Discover centuries-old churches, heritage towns, and historical sites that showcase Philippine history.</p>
+            </div>
+            <div class="card">
+                <h2>Wildlife & Nature</h2>
+                <p>Explore lush forests, rare wildlife sanctuaries, and natural wonders across the country.</p>
+            </div>
+            <div class="card">
+                <h2>Local Cuisine</h2>
+                <p>Taste the flavors of the Philippines, from street food delights to gourmet dishes unique to each region.</p>
+            </div>
+            <div class="card">
+                <h2>Water Adventures</h2>
+                <p>Enjoy snorkeling, diving, surfing, and other exciting water activities in pristine locations.</p>
+            </div>
+            <div class="card">
+                <h2>Festivals & Events</h2>
+                <p>Participate in colorful festivals, parades, and cultural celebrations that happen year-round.</p>
+            </div>
+            <div class="card">
+                <h2>Mountain Treks</h2>
+                <p>Hike the stunning mountains of the Philippines and witness breathtaking views and sunrise spots.</p>
+            </div>
+            <div class="card">
+                <h2>Eco-Tourism</h2>
+                <p>Discover sustainable tourism spots that promote environmental conservation and local communities.</p>
+            </div>
+            <div class="card">
+                <h2>Island Hopping</h2>
+                <p>Experience island hopping adventures with pristine beaches, lagoons, and crystal-clear waters.</p>
+            </div>
+            <div class="card">
+                <h2>Cultural Villages</h2>
+                <p>Visit indigenous and cultural villages to learn about local traditions, crafts, and lifestyles.</p>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script>
+// Open sidebar
+function openSidebar() {
+    document.getElementById("mySidebar").style.width = "220px";
+    document.getElementById("mainContent").style.marginLeft = "220px";
+    document.getElementById("overlay").style.width = "100%";
+}
+
+// Close sidebar
+function closeSidebar() {
+    document.getElementById("mySidebar").style.width = "0";
+    document.getElementById("mainContent").style.marginLeft = "0";
+    document.getElementById("overlay").style.width = "0";
+}
+</script>
 {% endblock %}
-

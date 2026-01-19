@@ -1,0 +1,295 @@
+{% load static %}
+{% block content %}
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gallery Categories</title>
+
+<style>
+* {
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Montserrat',sans-serif;
+}
+
+body {
+    background:#EAF6EA;
+    color:#1B3A1B;
+}
+
+.hamburger {
+    position:fixed;
+    top:16px;
+    left:16px;
+    font-size:26px;
+    background:#2E7D32;
+    color:#fff;
+    border:none;
+    padding:10px 14px;
+    border-radius:10px;
+    cursor:pointer;
+    z-index:1200;
+}
+.hamburger:hover {
+    background:#1B5E20;
+}
+
+.sidebar {
+    position:fixed;
+    top:0;
+    left:0;
+    width:0;
+    height:100%;
+    background:#2E7D32;
+    overflow-x:hidden;
+    transition:.3s;
+    padding-top:60px;
+    z-index:1100;
+}
+
+.sidebar ul {
+    list-style:none;
+    padding:0;
+}
+
+.sidebar li {
+    margin-bottom:5px;
+}
+
+.sidebar a, .sidebar button {
+    display:block;
+    padding:15px 26px;
+    color:#fff;
+    text-decoration:none;
+    font-weight:800;
+    background:none;
+    border:none;
+    text-align:left;
+    cursor:pointer;
+    width:100%;
+}
+
+.sidebar a:hover, .sidebar button:hover {
+    background:#1B5E20;
+}
+
+.closebtn {
+    position:absolute;
+    top:14px;
+    right:20px;
+    font-size:30px;
+    cursor:pointer;
+    color:#fff;
+}
+
+.overlay {
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.35);
+    display:none;
+    z-index:1000;
+}
+
+.category-list {
+    max-width:1250px;
+    margin:100px auto 50px auto;
+    padding:0 20px;
+    display:grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap:30px;
+}
+
+.category-item {
+    background:linear-gradient(180deg,#fff,#F3FBF3);
+    border-radius:22px;
+    overflow:hidden;
+    text-decoration:none;
+    color:inherit;
+    box-shadow:0 12px 30px rgba(0,0,0,.12);
+    transition:.35s ease;
+    display:flex;
+    flex-direction:column;
+}
+
+.category-item:hover {
+    transform:translateY(-8px) scale(1.02);
+    box-shadow:0 22px 50px rgba(0,0,0,.2);
+}
+
+.category-img {
+    width:100%;
+    height:180px;
+    object-fit:cover;
+    transition:.4s ease;
+}
+
+.category-item:hover .category-img {
+    transform:scale(1.08);
+}
+
+.category-content {
+    padding:16px 18px;
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    justify-content:flex-start;
+}
+
+.category-content h3 {
+    font-size:1.25rem;
+    font-weight:900;
+    color:#1B5E20;
+    margin-bottom:6px;
+}
+
+.category-content p {
+    font-size: 0.95rem;
+    font-weight: 400; /* normal font weight */
+    color: #000;
+    line-height: 1.5;
+}
+
+@media(max-width:1200px){ .category-list { grid-template-columns: repeat(3, 1fr); } }
+@media(max-width:992px){ .category-list { grid-template-columns: repeat(2, 1fr); } }
+@media(max-width:600px){
+    .category-list { grid-template-columns: repeat(1, 1fr); }
+    .category-img { height:160px; }
+}
+</style>
+</head>
+
+<body>
+
+<button class="hamburger" onclick="openSidebar()">☰</button>
+
+<div id="mySidebar" class="sidebar">
+    <span class="closebtn" onclick="closeSidebar()">×</span>
+    <ul>
+        <li><a href="{% url 'home' %}" onclick="closeSidebar()">Home</a></li>
+        <li><a href="{% url 'destinations' %}" onclick="closeSidebar()">Tourist Spots</a></li>
+        <li><a href="{% url 'activities' %}" onclick="closeSidebar()">Activities</a></li>
+        <li><a href="{% url 'travel_tips' %}" onclick="closeSidebar()">Travel Tips</a></li>
+        <li><a href="{% url 'events' %}" onclick="closeSidebar()">Local Events</a></li>
+        <li><a href="{% url 'gallery' %}" onclick="closeSidebar()">Gallery</a></li>
+        <li><a href="{% url 'about' %}" onclick="closeSidebar()">About PH Tapestry</a></li>
+        <li><a href="{% url 'contact' %}" onclick="closeSidebar()">Contact</a></li>
+
+        {% if user.is_authenticated %}
+            <li><a href="{% url 'destination_create' %}" onclick="closeSidebar()">Add PH Spot</a></li>
+            <li>
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button class="logout-btn" type="submit">Logout</button>
+                </form>
+            </li>
+        {% else %}
+            <li><a href="{% url 'login' %}" class="auth-btn" onclick="closeSidebar()">Login</a></li>
+            <li><a href="{% url 'signup' %}" class="auth-btn" onclick="closeSidebar()">Signup</a></li>
+        {% endif %}
+    </ul>
+</div>
+
+<div id="overlay" class="overlay" onclick="closeSidebar()"></div>
+
+<div class="category-list">
+
+    <a href="{% url 'gallery' %}?category=historical" class="category-item">
+        <img src="{% static 'images/intramuros_histrorical.jpg' %}" class="category-img">
+        <div class="category-content">
+
+            <h3>Intramuros</h3>
+            <p>Manila — NCR
+The historic walled city built during the Spanish colonial period, featuring churches, forts, and cobblestone streets.</p>
+        </div>
+    </a>
+
+         <a href="{% url 'gallery' %}?category=historical" class="category-item">
+        <img src="{% static 'images/rizal_shrine_historical.jpg' %}" class="category-img">
+        <div class="category-content">
+
+            <h3>Rizal Shrine</h3>
+            <p>Calamba, Laguna — Region IV-A (CALABARZON)
+The birthplace of national hero Dr. Jose Rizal, preserved as a museum showcasing his life and works.</p>
+        </div>
+    </a>
+
+          <a href="{% url 'gallery' %}?category=historical" class="category-item">
+        <img src="{% static 'images/magellan_cross_historical.jpg' %}" class="category-img">
+        <div class="category-content">
+
+            <h3>Magellan Cross</h3>
+            <p>Cebu City — Region VII (Central Visayas)
+A significant Christian landmark marking the arrival of Christianity in the Philippines in 1521.</p>
+        </div>
+    </a>
+
+          <a href="{% url 'gallery' %}?category=historical" class="category-item">
+        <img src="{% static 'images/barasoain_historical.jpg' %}" class="category-img">
+        <div class="category-content">
+
+            <h3>Barasoain Chruch</h3>
+            <p>Malolos, Bulacan — Region III (Central Luzon)
+Known as the “Cradle of Philippine Democracy,” where the First Philippine Republic was inaugurated.</p>
+        </div>
+    </a>
+
+          <a href="{% url 'gallery' %}?category=historical" class="category-item">
+        <img src="{% static 'images/vigan_heritage_historical.jpg' %}" class="category-img">
+        <div class="category-content">
+
+            <h3>Vigan Heritage Village</h3>
+            <p>Vigan City, Ilocos Sur — Region I (Ilocos Region)
+A UNESCO World Heritage Site famous for well-preserved Spanish colonial architecture.</p>
+        </div>
+    </a>
+
+      <a href="{% url 'gallery' %}?category=historical" class="category-item">
+        <img src="{% static 'images/fort_historical.jpg' %}" class="category-img">
+        <div class="category-content">
+
+            <h3>Fort Santiago</h3>
+            <p>Manila — NCR
+A historic citadel within Intramuros where national hero Jose Rizal was imprisoned before his execution</p>
+        </div>
+    </a>
+
+     <a href="{% url 'gallery' %}?category=historical" class="category-item">
+        <img src="{% static 'images/calle_historical.jpg' %}" class="category-img">
+        <div class="category-content">
+            <h3>Calle Crisologo</h3>
+            <p>Vigan City, Ilocos Sur — Region I (Ilocos Region)
+A cobblestone street lined with preserved Spanish colonial houses and local souvenir shops.</p>
+        </div>
+    </a>
+
+      <a href="{% url 'gallery' %}?category=historical" class="category-item">
+        <img src="{% static 'images/agustin_historical.jpg' %}" class="category-img">
+        <div class="category-content">
+
+            <h3>San Agustin Church</h3>
+            <p>Manila — NCR
+A UNESCO World Heritage Site, known as the oldest stone church in the Philippines with stunning Baroque architecture.</p>
+        </div>
+    </a>
+
+</div>
+
+<script>
+function openSidebar(){
+    document.getElementById("mySidebar").style.width = "260px";
+    document.getElementById("overlay").style.display = "block";
+}
+
+function closeSidebar(){
+    document.getElementById("mySidebar").style.width = "0";
+    document.getElementById("overlay").style.display = "none";
+}
+</script>
+
+</body>
+</html>
+
+{% endblock %}

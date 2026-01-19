@@ -1,0 +1,292 @@
+{% load static %}
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Philippine Tourist Gallery</title>
+
+<style>
+body {
+    font-family: 'Montserrat', sans-serif;
+    background: linear-gradient(180deg, #EAF6EA, #F6FBF6);
+    color: #2E4D2C;
+    margin: 0;
+}
+
+     .hamburger {
+    font-size: 26px;
+    cursor: pointer;
+    padding: 12px 18px;
+    background: linear-gradient(135deg, #7BC47F, #A8D5BA);
+    color: white;
+    border: none;
+    position: fixed;
+    top: 15px;
+    left: 15px;
+    z-index: 1001;
+    border-radius: 10px;
+    box-shadow: 0 6px 15px rgba(0,0,0,.15);
+}
+
+.sidebar {
+    height: 100%;
+    width: 0;
+    position: fixed;
+    top: 0;
+    left: 0;
+    background: linear-gradient(180deg, #8CCFA2, #A8D5BA);
+    overflow-x: hidden;
+    padding-top: 70px;
+    transition: 0.35s ease;
+    z-index: 1000;
+}
+.sidebar a {
+    display: block;
+    padding: 14px 24px;
+    color: white;
+    text-decoration: none;
+    font-weight: 600;
+    letter-spacing: .5px;
+}
+.sidebar a:hover {
+    background-color: rgba(255,255,255,.25);
+}
+.sidebar .closebtn {
+    position: absolute;
+    top: 18px;
+    right: 22px;
+    font-size: 28px;
+    cursor: pointer;
+}
+
+.main-content {
+    padding: 40px 20px;
+    max-width: 1500px;
+    margin: auto;
+}
+
+.hero {
+    text-align: center;
+    padding: 90px 25px;
+    background:
+        linear-gradient(rgba(0,0,0,.25), rgba(0,0,0,.25)),
+        url("{% static 'images/tagaytay_best.jpg' %}") center/cover no-repeat;
+    border-radius: 25px;
+    margin-bottom: 50px;
+    color: white;
+}
+.hero h1 {
+    font-size: 3rem;
+    margin-bottom: 12px;
+    color: #ffffff;
+    text-shadow:
+        -2px -2px 0 #1B3A1B,
+         2px -2px 0 #1B3A1B,
+        -2px  2px 0 #1B3A1B,
+         2px  2px 0 #1B3A1B;
+}
+
+.hero p {
+    font-size: 1.1rem;
+    max-width: 700px;
+    margin: auto;
+    color: #ffffff;
+    text-shadow:
+        -1px -1px 0 #1B3A1B,
+         1px -1px 0 #1B3A1B,
+        -1px  1px 0 #1B3A1B,
+         1px  1px 0 #1B3A1B;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 20px;
+}
+
+.card {
+    background: rgba(255,255,255,.75);
+    backdrop-filter: blur(8px);
+    border-radius: 18px;
+    padding: 14px;
+    border: 1px solid rgba(200,230,201,.8);
+    text-align: center;
+    box-shadow: 0 10px 25px rgba(0,0,0,.08);
+    transition: transform .3s ease, box-shadow .3s ease;
+    overflow: hidden;
+}
+.card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 18px 40px rgba(0,0,0,.15);
+}
+
+.card img {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 14px;
+    margin-bottom: 10px;
+    transition: transform .4s ease;
+}
+.card:hover img {
+    transform: scale(1.08);
+}
+
+.card h3 {
+    font-size: 1rem;
+    color: #2E7D32;
+    margin-bottom: 8px;
+}
+.card p {
+    font-size: 0.82rem;
+    line-height: 1.55;
+    color: #3A5F3A;
+}
+
+@media (max-width: 1200px) {
+    .grid { grid-template-columns: repeat(4, 1fr); }
+}
+@media (max-width: 992px) {
+    .grid { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 768px) {
+    .grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 480px) {
+    .grid { grid-template-columns: 1fr; }
+}
+
+footer {
+    text-align: center;
+    padding: 35px;
+    background-color: #F0FAF0;
+    margin-top: 60px;
+    font-weight: 600;
+}
+</style>
+</head>
+
+<body>
+
+<button class="hamburger" onclick="openSidebar()">☰</button>
+
+<div id="mySidebar" class="sidebar">
+    <span class="closebtn" onclick="closeSidebar()">×</span>
+
+    <ul style="list-style: none; padding: 0;">
+        <li><a href="{% url 'home' %}">Home</a></li>
+        <li><a href="{% url 'destinations' %}">Tourist Spots</a></li>
+        <li><a href="{% url 'activities' %}">Activities</a></li>
+        <li><a href="{% url 'travel_tips' %}">Travel Tips</a></li>
+        <li><a href="{% url 'events' %}">Local Events</a></li>
+        <li><a href="{% url 'gallery' %}">Gallery</a></li>
+        <li><a href="{% url 'about' %}">About PH Tapestry</a></li>
+        <li><a href="{% url 'contact' %}">Contact</a></li>
+
+        {% if user.is_authenticated %}
+            <li><a href="{% url 'destination_create' %}">Add PH Spot</a></li>
+            <li>
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button class="logout-btn" type="submit">Logout</button>
+                </form>
+            </li>
+        {% else %}
+            <li><a href="{% url 'login' %}" class="auth-btn">Login</a></li>
+            <li><a href="{% url 'signup' %}" class="auth-btn">Signup</a></li>
+        {% endif %}
+    </ul>
+</div>
+
+<div class="main-content">
+
+<section class="hero">
+    <h1>Philippine Tourist Spots</h1>
+    <p>
+        Discover the breathtaking beauty, rich culture and historical landmarks that make the Philippines
+        one of the world’s most captivating travel destinations.
+    </p>
+</section>
+
+<div class="grid">
+
+<div class="card">
+    <img src="{% static 'images/banaue_best.jpg' %}">
+    <h3>Banaue Rice Terraces</h3>
+    <p>Carved by the Ifugao ancestors more than 2,000 years ago, these terraces represent sustainable farming and cultural heritage.</p>
+</div>
+
+<div class="card">
+    <img src="{% static 'images/belltower_best.jpg' %}">
+    <h3>Laoag Bell Tower</h3>
+    <p>A centuries-old landmark in Ilocos Norte known for its sinking foundation and historical importance.</p>
+</div>
+
+<div class="card">
+    <img src="{% static 'images/subic_best.jpg' %}">
+    <h3>Subic Bay</h3>
+    <p>A former US naval base turned eco-tourism and adventure destination with beaches and attractions.</p>
+</div>
+
+<div class="card">
+    <img src="{% static 'images/tagaytay_best.jpg' %}">
+    <h3>Tagaytay</h3>
+    <p>A scenic city famous for its cool climate and stunning views of Taal Volcano.</p>
+</div>
+
+<div class="card">
+    <img src="{% static 'images/pinto_best.jpg' %}">
+    <h3>Pinto Art Museum</h3>
+    <p>An open-air museum showcasing modern Filipino art in a peaceful garden environment.</p>
+</div>
+
+<div class="card">
+    <img src="{% static 'images/quirino_best.jpg' %}">
+    <h3>Quirino Province</h3>
+    <p>An emerging eco-tourism destination with caves, waterfalls, and untouched natural landscapes.</p>
+</div>
+
+<div class="card">
+    <img src="{% static 'images/kapurpurawan_best.jpg' %}">
+    <h3>Kapurpurawan</h3>
+    <p>White limestone formations sculpted by wind and waves along the Ilocos coastline.</p>
+</div>
+
+<div class="card">
+    <img src="{% static 'images/lighthouse_best.jpg' %}">
+    <h3>Cape Bojeador</h3>
+    <p>A Spanish-era lighthouse offering breathtaking views of the West Philippine Sea.</p>
+</div>
+
+<div class="card">
+    <img src="{% static 'images/windmill_best.jpg' %}">
+    <h3>Bangui Windmills</h3>
+    <p>Iconic wind turbines symbolizing renewable energy and sustainable development.</p>
+</div>
+
+<div class="card">
+    <img src="{% static 'images/ek_best.jpg' %}">
+    <h3>Enchanted Kingdom</h3>
+    <p>The country’s premier theme park offering thrilling rides and magical experiences.</p>
+</div>
+
+</div>
+</div>
+
+<footer>
+    <p>© 2026 PH Tapestry</p>
+</footer>
+
+<script>
+function openSidebar() {
+    document.getElementById("mySidebar").style.width = "260px";
+}
+function closeSidebar() {
+    document.getElementById("mySidebar").style.width = "0";
+}
+</script>
+
+</body>
+</html>
+{% endblock %}

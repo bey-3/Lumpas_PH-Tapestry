@@ -1,0 +1,301 @@
+{% block content %}
+<style>
+.page-layout {
+    display: flex;
+    gap: 24px;
+    max-width: 1400px;
+    margin: 60px auto;
+    padding: 0 24px;
+}
+
+.sidebar {
+    width: 280px;
+    background: #E8F5E9; /* soft pastel green */
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    position: sticky;
+    top: 40px;
+    height: fit-content;
+}
+
+.sidebar h3 {
+    margin-bottom: 18px;
+    font-size: 22px;
+    color: #2C3E50;
+    border-bottom: 1px solid #C8E6C9;
+    padding-bottom: 8px;
+}
+
+.sidebar ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.sidebar ul li {
+    margin-bottom: 14px;
+}
+
+.sidebar ul li a {
+    text-decoration: none;
+    color: #2C3E50;
+    font-weight: 500;
+    padding: 10px 14px;
+    display: block;
+    border-radius: 12px;
+    transition: background 0.3s, transform 0.2s;
+}
+
+.sidebar ul li a:hover {
+    background: #C8E6C9;
+    transform: translateX(4px);
+}
+
+.wrap {
+    flex: 1;
+}
+
+.section-title {
+    font-size: 34px;
+    margin-bottom: 10px;
+    color: #2C3E50;
+}
+
+.section-sub {
+    color: #666;
+    margin-bottom: 28px;
+    font-size: 16px;
+}
+
+.cards-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+}
+
+.card {
+    background: #C8E6C9; /* soft green card */
+    padding: 28px;
+    border-radius: 20px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 36px rgba(0,0,0,0.12);
+}
+
+.card ul {
+    padding-left: 20px;
+}
+
+.card ul li {
+    margin-bottom: 14px;
+    line-height: 1.8;
+    font-size: 16px;
+}
+
+@media (max-width: 992px) {
+    .cards-grid {
+        grid-template-columns: repeat(2, 1fr); /* 2 per row on tablet */
+    }
+}
+
+@media (max-width: 768px) {
+    .page-layout {
+        flex-direction: column;
+        margin: 30px auto;
+    }
+
+    .sidebar {
+        width: 100%;
+        position: relative;
+        top: 0;
+        margin-bottom: 20px;
+    }
+
+    .cards-grid {
+        grid-template-columns: 1fr; /* 1 per row on mobile */
+    }
+}
+</style>
+
+<section class="page-layout">
+
+<div id="mySidebar" class="sidebar">
+    <span class="closebtn" onclick="closeSidebar()">×</span>
+
+    <ul style="list-style: none; padding: 0;">
+        <li><a href="{% url 'home' %}">Home</a></li>
+        <li><a href="{% url 'destinations' %}">Tourist Spots</a></li>
+        <li><a href="{% url 'activities' %}">Activities</a></li>
+        <li><a href="{% url 'travel_tips' %}">Travel Tips</a></li>
+        <li><a href="{% url 'events' %}">Local Events</a></li>
+        <li><a href="{% url 'gallery' %}">Gallery</a></li>
+        <li><a href="{% url 'about' %}">About PH Tapestry</a></li>
+        <li><a href="{% url 'contact' %}">Contact</a></li>
+
+        {% if user.is_authenticated %}
+            <li><a href="{% url 'destination_create' %}">Add PH Spot</a></li>
+            <li>
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button class="logout-btn" type="submit">Logout</button>
+                </form>
+            </li>
+        {% else %}
+            <li><a href="{% url 'login' %}" class="auth-btn">Login</a></li>
+            <li><a href="{% url 'signup' %}" class="auth-btn">Signup</a></li>
+        {% endif %}
+    </ul>
+</div>
+
+    <section class="wrap">
+        <h1 class="section-title">Travel Tips for the Philippines</h1>
+        <p class="section-sub">
+            Helpful tips to make your Philippine travel safe, fun, and unforgettable.
+        </p>
+
+        <div class="cards-grid">
+            <div class="card">
+                <ul>
+                    <li>Best time to travel: <strong>November to May</strong></li>
+                    <li>Always bring sunscreen, water, and light clothing</li>
+                    <li>Respect local culture and traditions</li>
+                    <li>Prepare cash for remote areas and islands</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <ul>
+                    <li>Stay hydrated and wear comfortable shoes for long walks</li>
+                    <li>Check ferry and flight schedules in advance</li>
+                    <li>Try local cuisine but ensure food safety</li>
+                    <li>Learn basic Filipino greetings for better interactions</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <ul>
+                    <li>Use sun protection like hats and sunglasses</li>
+                    <li>Follow environmental guidelines when visiting beaches & parks</li>
+                    <li>Keep a digital and physical copy of important documents</li>
+                    <li>Be mindful of local customs and religious practices</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <ul>
+                    <li>Book accommodations in advance during peak season</li>
+                    <li>Carry insect repellent for tropical areas</li>
+                    <li>Use local transport apps for convenience</li>
+                    <li>Stay aware of local weather updates</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <ul>
+                    <li>Respect nature and avoid littering</li>
+                    <li>Bring a reusable water bottle to stay eco-friendly</li>
+                    <li>Try public markets for authentic experiences</li>
+                    <li>Learn a few phrases in Filipino for friendliness</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <ul>
+                    <li>Check travel advisories before visiting remote islands</li>
+                    <li>Pack a light raincoat or umbrella</li>
+                    <li>Keep emergency contacts handy</li>
+                    <li>Plan your itinerary but leave room for spontaneous adventures</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <ul>
+                    <li>Explore hidden waterfalls and scenic trails</li>
+                    <li>Bring waterproof bags for electronics</li>
+                    <li>Wear layers for mountain trips</li>
+                    <li>Carry a map or GPS device</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <ul>
+                    <li>Try local festivals and events for cultural immersion</li>
+                    <li>Learn basic local etiquette and greetings</li>
+                    <li>Take lots of photos responsibly</li>
+                    <li>Use eco-friendly products whenever possible</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <ul>
+                    <li>Book flights and ferries in advance during holidays</li>
+                    <li>Use sunscreen and hats on beach days</li>
+                    <li>Pack light for island hopping trips</li>
+                    <li>Stay in locally-owned accommodations for authentic experience</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <ul>
+                    <li>Check tide schedules for beach and island activities</li>
+                    <li>Carry cash for small towns and local vendors</li>
+                    <li>Use refillable water bottles to reduce plastic waste</li>
+                    <li>Always follow park rules and environmental guidelines</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <ul>
+                    <li>Try local street food safely</li>
+                    <li>Ask locals for hidden gem spots</li>
+                    <li>Learn to bargain in markets politely</li>
+                    <li>Take note of emergency contact numbers</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <ul>
+                    <li>Pack a first aid kit</li>
+                    <li>Check weather forecasts before trips</li>
+                    <li>Plan for both relaxation and adventure days</li>
+                    <li>Respect sacred or religious sites</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <ul>
+                    <li>Carry snacks for long trips</li>
+                    <li>Learn about local wildlife and safety tips</li>
+                    <li>Stay hydrated during hikes</li>
+                    <li>Follow trail markers and avoid off-limit areas</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <ul>
+                    <li>Use insect repellent in forested areas</li>
+                    <li>Keep your belongings secure in crowded areas</li>
+                    <li>Wear comfortable shoes for long walks</li>
+                    <li>Respect local customs and festivals</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <ul>
+                    <li>Always have a backup plan for transport delays</li>
+                    <li>Carry a power bank for your devices</li>
+                    <li>Document your travels responsibly</li>
+                    <li>Enjoy the journey and stay flexible!</li>
+                </ul>
+            </div>
+
+        </div>
+    </section>
+
+</section>
+{% endblock %}
